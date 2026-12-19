@@ -1,0 +1,1431 @@
+yha_btec_checker_v4.html
+100%
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Y.H.A BTEC | مدقق مهام Pearson Btec</title>
+  <!-- مكتبة EmailJS للإرسال الفعلي لرمز المصادقة الثنائية -->
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --primary: #0f3b66;
+      --primary-hover: #0a2a4a;
+      --accent: #0284c7;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --radius: 12px;
+      --shadow: 0 4px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* بوابة تسجيل الدخول */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: linear-gradient(135deg, #0f3b66 0%, #1e40af 50%, #0284c7 100%);
+    }
+
+    .auth-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 440px;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 58px;
+      height: 58px;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 18px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    .brand-header h1 {
+      font-size: 22px;
+      color: var(--primary);
+    }
+
+    .brand-header p {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+      gap: 4px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 9px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--muted);
+      transition: 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--surface);
+      color: var(--primary);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: 9px;
+      padding: 11px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--primary);
+      border: 1.5px solid var(--primary);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-block { width: 100%; }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .alert-error { background: var(--danger-bg); color: var(--danger); }
+    .alert-success { background: var(--success-bg); color: var(--success); }
+    .alert-info { background: #e0f2fe; color: #0369a1; }
+
+    .pw-meter {
+      height: 5px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .pw-meter-bar {
+      height: 100%;
+      width: 0;
+      transition: width 0.25s, background 0.25s;
+    }
+
+    .otp-input {
+      text-align: center;
+      font-size: 24px !important;
+      letter-spacing: 8px;
+      font-weight: 800;
+    }
+
+    /* واجهة التطبيق الرئيسية */
+    .topbar {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.12);
+    }
+
+    .topbar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .topbar-logo {
+      background: #fff;
+      color: var(--primary);
+      font-weight: 900;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+
+    .topbar-user {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .nav-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 8px 24px;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .nav-tab.active {
+      background: #e0f2fe;
+      color: var(--primary);
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      font-size: 18px;
+      color: var(--primary);
+      margin-bottom: 14px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    .level-selector {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+
+    .level-btn {
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      border-radius: 11px;
+      padding: 14px;
+      text-align: right;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .level-btn strong {
+      display: block;
+      font-size: 15px;
+      color: var(--primary);
+      margin-bottom: 4px;
+    }
+
+    .level-btn span {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .level-btn.active {
+      border-color: var(--accent);
+      background: #e0f2fe;
+      box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.14);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .criteria-row {
+      display: grid;
+      grid-template-columns: 110px 110px 1fr 44px;
+      gap: 8px;
+      margin-bottom: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 640px) {
+      .criteria-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .metric-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      padding: 8px 22px;
+      border-radius: 99px;
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 8px;
+    }
+
+    .grade-D { background: #dcfce7; color: #166534; }
+    .grade-M { background: #dbeafe; color: #1e40af; }
+    .grade-P { background: #fef3c7; color: #92400e; }
+    .grade-U { background: #fee2e2; color: #991b1b; }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 10px 0 6px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px;
+      text-align: right;
+    }
+
+    th {
+      background: var(--surface-2);
+      color: var(--primary);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-no { background: var(--danger-bg); color: var(--danger); }
+    .badge-lvl { background: #e0f2fe; color: #0369a1; }
+
+    .report-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface-2);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .print-header { display: none; }
+
+    @media print {
+      .topbar, .nav-tabs, .no-print, .auth-wrapper { display: none !important; }
+      body { background: #fff; }
+      .container { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #999; page-break-inside: avoid; }
+      .print-header {
+        display: block;
+        border-bottom: 2px solid var(--primary);
+        padding-bottom: 10px;
+        margin-bottom: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- بوابة تسجيل الدخول وإنشاء الحساب والمصادقة الثنائية -->
+  <div id="authGate" class="auth-wrapper">
+    <div class="auth-card">
+      <div class="brand-header">
+        <svg width="58" height="58" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="display:inline-block;margin-bottom:8px;border-radius:14px;box-shadow:0 6px 16px rgba(15,59,102,0.22);">
+  <rect width="64" height="64" rx="14" fill="#0f3b66"/>
+  <path d="M32 10L48 16.5V30.5C48 41.2 41.1 49.9 32 54C22.9 49.9 16 41.2 16 30.5V16.5L32 10Z" stroke="#eab308" stroke-width="2.6" fill="#164e82"/>
+  <path d="M25.5 32.5L30.2 37.2L39.5 27.5" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        <h1>Y.H.A BTEC</h1>
+        <p>مدقق مهام Pearson Btec الرسمي للمدارس</p>
+      </div>
+
+      <div id="authAlert" class="alert hidden"></div>
+
+      <!-- تبويبات الدخول والتسجيل -->
+      <div id="authTabs" class="auth-tabs">
+        <button type="button" id="tabLoginBtn" class="auth-tab active">تسجيل الدخول</button>
+        <button type="button" id="tabRegisterBtn" class="auth-tab">إنشاء حساب جديد</button>
+      </div>
+
+      <!-- نموذج تسجيل الدخول -->
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" required placeholder="teacher@school.edu.jo" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="أدخل كلمة المرور" />
+        </div>
+        <button type="submit" id="loginSubmitBtn" class="btn btn-primary btn-block">دخول وإرسال رمز التحقق</button>
+      </form>
+
+      <!-- نموذج إنشاء حساب جديد -->
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regName">الاسم الكامل</label>
+          <input type="text" id="regName" required placeholder="الاسم الثلاثي" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">البريد الإلكتروني (لإرسال رمز التحقق)</label>
+          <input type="email" id="regEmail" required placeholder="name@gmail.com" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">كلمة المرور</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل" />
+          <div class="pw-meter"><div id="pwMeterBar" class="pw-meter-bar"></div></div>
+        </div>
+        <button type="submit" id="regSubmitBtn" class="btn btn-primary btn-block">إنشاء الحساب وإرسال رمز OTP</button>
+      </form>
+
+      <!-- شاشة المصادقة الثنائية (2FA) -->
+      <form id="otpForm" class="hidden">
+        <div class="alert alert-info" id="otpInfoText">
+          تم إرسال رمز التحقق (OTP) المكوّن من 6 أرقام إلى بريدك الإلكتروني.
+        </div>
+        <div class="form-group">
+          <label for="otpInput">أدخل رمز التحقق المرسل لبريدك</label>
+          <input type="text" id="otpInput" class="otp-input" maxlength="6" inputmode="numeric" required placeholder="000000" />
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">تأكيد الرمز والدخول</button>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button type="button" id="resendOtpBtn" class="btn btn-outline" style="flex:1;">إعادة إرسال الرمز</button>
+          <button type="button" id="cancelOtpBtn" class="btn btn-outline" style="flex:1;">رجوع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- الواجهة الرئيسية للنظام -->
+  <div id="mainApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg width="36" height="36" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" style="border-radius:8px;background:#ffffff;padding:3px;flex-shrink:0;">
+  <path d="M32 8L50 15.2V31C50 42.8 42.3 52.4 32 57C21.7 52.4 14 42.8 14 31V15.2L32 8Z" fill="#0f3b66" stroke="#eab308" stroke-width="2.5"/>
+  <path d="M25 32.5L30 37.5L40 27" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+        <div>
+          <div style="font-weight:800; font-size:16px;">مدقق مهام Pearson Btec</div>
+          <div style="font-size:12px; opacity:0.85;">النظام المدرسي للتدقيق المحلي وفق المعايير (L2 / L3)</div>
+        </div>
+      </div>
+      <div class="topbar-user">
+        <span id="currentUserName">مستخدم</span>
+        <button type="button" id="logoutBtn" class="btn btn-danger" style="padding:7px 14px; font-size:13px;">تسجيل الخروج</button>
+      </div>
+    </header>
+
+    <nav class="nav-tabs">
+      <button type="button" class="nav-tab active" data-tab="checker">التدقيق والتصحيح</button>
+      <button type="button" class="nav-tab" data-tab="history">سجل التقارير</button>
+      <button type="button" class="nav-tab" data-tab="settings">إعدادات الحساب</button>
+    </nav>
+
+    <main class="container">
+      <!-- تبويب التدقيق والتصحيح -->
+      <section id="tab-checker">
+        <div class="card no-print">
+          <h2>1. اختيار المسار المدرسي</h2>
+          <div class="level-selector" id="levelSelector">
+            <button type="button" class="level-btn active" data-level="L2_10">
+              <strong>المستوى الثاني (L2)</strong>
+              <span>الصف العاشر الأساسي</span>
+            </button>
+            <button type="button" class="level-btn" data-level="L3_11">
+              <strong>المستوى الثالث (L3)</strong>
+              <span>الأول ثانوي (الحادي عشر)</span>
+            </button>
+            <button type="button" class="level-btn" data-level="L3_12">
+              <strong>المستوى الثالث (L3)</strong>
+              <span>التوجيهي (الثاني عشر)</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>2. بيانات الطالب والمهمة</h2>
+          <div class="grid-3">
+            <div class="form-group">
+              <label for="studentName">اسم الطالب</label>
+              <input type="text" id="studentName" placeholder="أدخل اسم الطالب" />
+            </div>
+            <div class="form-group">
+              <label for="unitName">اسم أو رقم الوحدة</label>
+              <input type="text" id="unitName" placeholder="مثال: الوحدة 1 - تقنية المعلومات" />
+            </div>
+            <div class="form-group">
+              <label for="taskTitle">عنوان المهمة / الواجب</label>
+              <input type="text" id="taskTitle" placeholder="مثال: المهمة الأولى (A.P1 - A.D1)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="card no-print">
+          <h2>3. كتاب المواصفات ومعايير التقييم (P / M / D)</h2>
+          <div class="form-group">
+            <label for="specText">ملخص كتاب المواصفات أو نص المهمة</label>
+            <textarea id="specText" placeholder="الصق نص المهمة أو متطلبات كتاب المواصفات هنا ليتم فحص التشابه والأصالة ومطابقة الكلمات المفتاحية..."></textarea>
+          </div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong style="font-size:14px; color:var(--primary);">المعايير المطلوبة في المهمة</strong>
+            <button type="button" id="addCriteriaBtn" class="btn btn-outline" style="padding:6px 12px; font-size:12px;">+ إضافة معيار</button>
+          </div>
+          <div id="criteriaList"></div>
+        </div>
+
+        <div class="card no-print">
+          <h2>4. حل الطالب</h2>
+          <div class="form-group">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+              <label for="studentAnswer" style="margin:0;">نص إجابة الطالب</label>
+              <label class="btn btn-outline" style="padding:5px 12px; font-size:12px; cursor:pointer;">
+                رفع ملف نصي (.txt)
+                <input type="file" id="uploadTxtFile" accept=".txt" class="hidden" />
+              </label>
+            </div>
+            <textarea id="studentAnswer" style="min-height:190px;" placeholder="الصق حل الطالب هنا أو ارفع ملف .txt..."></textarea>
+            <div class="stats-bar">
+              <span id="statWords">الكلمات: 0</span>
+              <span id="statChars">الأحرف: 0</span>
+              <span id="statParas">الفقرات: 0</span>
+              <span id="statTarget">الحد الاسترشادي للمستوى: 250 كلمة</span>
+            </div>
+          </div>
+          <button type="button" id="runCheckBtn" class="btn btn-primary btn-block" style="font-size:16px; padding:14px;">
+            بدء التصحيح الدقيق وفق معايير Pearson Btec
+          </button>
+        </div>
+
+        <!-- نتائج التدقيق والتقرير -->
+        <div id="resultSection" class="hidden">
+          <div class="print-header">
+            <h1 style="color:var(--primary); font-size:22px;">Y.H.A BTEC — تقرير تدقيق مهمة Pearson Btec</h1>
+            <p id="printMeta" style="font-size:13px; color:var(--muted);"></p>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+              <h2 style="margin:0; border:none; padding:0;">تقرير النتيجة النهائية</h2>
+              <button type="button" id="printReportBtn" class="btn btn-accent no-print">طباعة / حفظ كـ PDF</button>
+            </div>
+
+            <div class="grid-2">
+              <div class="metric-card">
+                <div style="font-size:13px; color:var(--muted);">التقدير المقترح</div>
+                <div id="resGradePill" class="grade-pill grade-P">Pass (P)</div>
+                <div id="resGradeReason" style="font-size:12px; color:var(--muted); margin-top:8px;"></div>
+              </div>
+
+              <div class="metric-card">
+                <div style="font-size:13px; color:var(--muted);">نسبة استيفاء المعايير والدقة</div>
+                <div id="resCoveragePct" style="font-size:28px; font-weight:800; color:var(--primary);">0%</div>
+                <div class="progress-wrap"><div id="resCoverageBar" class="progress-bar" style="width:0%; background:var(--success);"></div></div>
+                <div id="resCoverageLabel" style="font-size:12px; color:var(--muted);">—</div>
+              </div>
+            </div>
+
+            <h3 style="margin-top:20px; font-size:15px; color:var(--primary);">تفصيل تقييم المعايير</h3>
+            <table>
+              <thead>
+                <tr>
+                  <th>الرمز</th>
+                  <th>المستوى</th>
+                  <th>الوصف</th>
+                  <th>الحالة</th>
+                  <th>ملاحظة التدقيق</th>
+                </tr>
+              </thead>
+              <tbody id="resCriteriaTable"></tbody>
+            </table>
+
+            <h3 style="margin-top:18px; font-size:15px; color:var(--primary);">التغذية الراجعة التفصيلية ونقاط التحسين</h3>
+            <div id="resFeedback" style="background:var(--surface-2); padding:14px; border-radius:10px; border:1px solid var(--border); margin-top:8px; font-size:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- تبويب سجل التقارير -->
+      <section id="tab-history" class="hidden">
+        <div class="card">
+          <h2>سجل التقارير المحفوظة</h2>
+          <div class="filter-bar" id="historyFilterBar">
+            <button type="button" class="btn btn-primary" data-filter="ALL">الكل</button>
+            <button type="button" class="btn btn-outline" data-filter="L2_10">L2 الصف العاشر</button>
+            <button type="button" class="btn btn-outline" data-filter="L3_11">L3 الأول ثانوي</button>
+            <button type="button" class="btn btn-outline" data-filter="L3_12">L3 التوجيهي</button>
+          </div>
+          <div id="historyList"></div>
+        </div>
+      </section>
+
+      <!-- تبويب إعدادات الحساب -->
+      <section id="tab-settings" class="hidden">
+        <div class="card">
+          <h2>إعدادات الحساب والأمان</h2>
+          <p style="font-size:14px; color:var(--muted); margin-bottom:14px;">
+            البريد المسجّل: <strong id="settingsEmail"></strong>
+          </p>
+          <div class="form-group" style="display:flex; align-items:center; gap:10px;">
+            <input type="checkbox" id="toggle2FA" style="width:18px; height:18px;" />
+            <label for="toggle2FA" style="margin:0;">تفعيل المصادقة الثنائية (2FA) عبر البريد الإلكتروني عند تسجيل الدخول</label>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+          <div class="form-group" style="max-width:360px;">
+            <label for="newPasswordInput">تغيير كلمة المرور</label>
+            <input type="password" id="newPasswordInput" placeholder="أدخل كلمة المرور الجديدة" />
+          </div>
+          <button type="button" id="saveSettingsBtn" class="btn btn-primary">حفظ الإعدادات</button>
+          <div id="settingsAlert" class="alert hidden" style="margin-top:12px;"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      // إعدادات EmailJS المحدثة والمعتمدة
+      const EMAILJS_SERVICE_ID = "service_v62o5ks";
+      const EMAILJS_TEMPLATE_ID = "template_yfwwl54";
+      const EMAILJS_PUBLIC_KEY = "qbLu_Ta5y2Uvb5Krc";
+
+      if (window.emailjs && typeof window.emailjs.init === "function") {
+        try {
+          window.emailjs.init({ publicKey: EMAILJS_PUBLIC_KEY });
+        } catch (e) {
+          console.warn("EmailJS init warning:", e);
+        }
+      }
+
+      // ذاكرة بديلة آمنة في حال تعذر استخدام localStorage
+      const memoryStorage = {};
+      function safeGet(key, fallback) {
+        try {
+          const val = window.localStorage.getItem(key);
+          return val !== null ? JSON.parse(val) : fallback;
+        } catch (e) {
+          return memoryStorage[key] !== undefined ? memoryStorage[key] : fallback;
+        }
+      }
+      function safeSet(key, value) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          memoryStorage[key] = value;
+        }
+      }
+
+      // دالة تجزئة متزامنة خالصة تعمل في جميع المتصفحات
+      function hashString(str) {
+        let h1 = 0xdeadbeef ^ str.length;
+        let h2 = 0x41c6ce57 ^ str.length;
+        for (let i = 0; i < str.length; i++) {
+          const ch = str.charCodeAt(i);
+          h1 = Math.imul(h1 ^ ch, 2654435761);
+          h2 = Math.imul(h2 ^ ch, 1597334677);
+        }
+        h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+        h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+        return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+      }
+
+      // إعدادات المسارات المدرسية
+      const LEVEL_CONFIG = {
+        L2_10: {
+          label: "L2 — الصف العاشر",
+          minWords: 250,
+          verbs: {
+            P: ["اذكر", "صف", "حدد", "عرّف", "عدّد", "اشرح", "describe", "identify", "outline"],
+            M: ["قارن", "وضّح", "فسّر", "بيّن", "compare", "explain"],
+            D: ["قيّم", "برّر", "استنتج", "أوصي", "evaluate", "justify"]
+          }
+        },
+        L3_11: {
+          label: "L3 — الأول ثانوي (الحادي عشر)",
+          minWords: 450,
+          verbs: {
+            P: ["اشرح", "صف", "وضّح", "حدد", "explain", "describe"],
+            M: ["حلّل", "قارن", "ناقش", "برّر", "analyse", "analyze", "compare", "discuss"],
+            D: ["قيّم", "انقد", "برّر", "تقييم", "استنتاج", "evaluate", "justify", "assess"]
+          }
+        },
+        L3_12: {
+          label: "L3 — التوجيهي (الثاني عشر)",
+          minWords: 650,
+          verbs: {
+            P: ["اشرح", "فصّل", "وضّح", "explain", "outline"],
+            M: ["حلّل", "قارن", "ناقش", "اربط", "analyse", "analyze", "compare"],
+            D: ["قيّم", "برّر", "توصية", "نقد", "حكم", "استنتاج", "evaluate", "justify", "recommend"]
+          }
+        }
+      };
+
+      let currentLevel = "L2_10";
+      let currentUser = safeGet("yha_current_user", null);
+      let pendingAuth = null;
+      let activeHistoryFilter = "ALL";
+
+      // عناصر DOM
+      const authGate = document.getElementById("authGate");
+      const mainApp = document.getElementById("mainApp");
+      const authAlert = document.getElementById("authAlert");
+      const authTabs = document.getElementById("authTabs");
+      const loginForm = document.getElementById("loginForm");
+      const registerForm = document.getElementById("registerForm");
+      const otpForm = document.getElementById("otpForm");
+
+      function showAuthAlert(msg, type) {
+        authAlert.textContent = msg;
+        authAlert.className = "alert alert-" + type;
+        authAlert.classList.remove("hidden");
+      }
+
+      function hideAuthAlert() {
+        authAlert.classList.add("hidden");
+      }
+
+      function generateOtp() {
+        return String(Math.floor(100000 + Math.random() * 900000));
+      }
+
+      async function sendOtpEmail(toEmail, otpCode) {
+        const expiryTime = new Date(Date.now() + 15 * 60 * 1000).toLocaleTimeString("ar-JO", {
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        if (!window.emailjs || typeof window.emailjs.send !== "function") {
+          return { ok: false, error: "مكتبة EmailJS غير محملة (تأكد من الاتصال بالإنترنت)." };
+        }
+        try {
+          await window.emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
+            email: toEmail,
+            passcode: otpCode,
+            time: expiryTime
+          });
+          return { ok: true };
+        } catch (err) {
+          console.error("EmailJS Error:", err);
+          return { ok: false, error: err && err.text ? err.text : "تعذر إرسال البريد الإلكتروني." };
+        }
+      }
+
+      // تبديل تبويبات الدخول والتسجيل
+      document.getElementById("tabLoginBtn").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabRegisterBtn").classList.remove("active");
+        loginForm.classList.remove("hidden");
+        registerForm.classList.add("hidden");
+        hideAuthAlert();
+      });
+
+      document.getElementById("tabRegisterBtn").addEventListener("click", function () {
+        this.classList.add("active");
+        document.getElementById("tabLoginBtn").classList.remove("active");
+        registerForm.classList.remove("hidden");
+        loginForm.classList.add("hidden");
+        hideAuthAlert();
+      });
+
+      // مؤشر قوة كلمة المرور
+      document.getElementById("regPassword").addEventListener("input", function () {
+        const v = this.value;
+        const bar = document.getElementById("pwMeterBar");
+        let score = 0;
+        if (v.length >= 6) score += 35;
+        if (/[0-9]/.test(v)) score += 25;
+        if (/[A-Za-z]/.test(v)) score += 20;
+        if (/[^A-Za-z0-9]/.test(v)) score += 20;
+        bar.style.width = Math.min(score, 100) + "%";
+        bar.style.background = score < 50 ? "#dc2626" : score < 80 ? "#d97706" : "#16a34a";
+      });
+
+      // بدء خطوة المصادقة الثنائية
+      async function startOtpFlow(user, isRegistration) {
+        const code = generateOtp();
+        pendingAuth = {
+          user: user,
+          code: code,
+          expiresAt: Date.now() + 15 * 60 * 1000,
+          isRegistration: isRegistration
+        };
+
+        showAuthAlert("جاري إرسال رمز التحقق (OTP) إلى بريدك الإلكتروني...", "info");
+        const res = await sendOtpEmail(user.email, code);
+
+        authTabs.classList.add("hidden");
+        loginForm.classList.add("hidden");
+        registerForm.classList.add("hidden");
+        otpForm.classList.remove("hidden");
+
+        if (res.ok) {
+          showAuthAlert("تم إرسال رمز التحقق بنجاح إلى: " + user.email, "success");
+          document.getElementById("otpInfoText").textContent =
+            "تحقق من صندوق الوارد (أو مجلد الرسائل غير المرغوب فيها Spam) في بريدك: " + user.email;
+        } else {
+          showAuthAlert("تنبيه: تعذر الإرسال عبر EmailJS (" + res.error + ").", "error");
+          document.getElementById("otpInfoText").textContent =
+            "تعذر الاتصال بخدمة البريد. تأكد من اتصالك بالإنترنت أو اضغط إعادة إرسال الرمز.";
+        }
+      }
+
+      // إرسال نموذج إنشاء حساب جديد
+      registerForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        hideAuthAlert();
+        const name = document.getElementById("regName").value.trim();
+        const email = document.getElementById("regEmail").value.trim().toLowerCase();
+        const password = document.getElementById("regPassword").value;
+
+        if (!name || !email || password.length < 6) {
+          showAuthAlert("يرجى تعبئة جميع الحقول بشكل صحيح (كلمة المرور 6 أحرف على الأقل).", "error");
+          return;
+        }
+
+        const users = safeGet("yha_users", {});
+        if (users[email]) {
+          showAuthAlert("هذا البريد الإلكتروني مسجل مسبقاً. يمكنك تسجيل الدخول مباشرة.", "error");
+          return;
+        }
+
+        const newUser = {
+          name: name,
+          email: email,
+          passwordHash: hashString(password),
+          twoFA: true
+        };
+
+        const btn = document.getElementById("regSubmitBtn");
+        btn.disabled = true;
+        await startOtpFlow(newUser, true);
+        btn.disabled = false;
+      });
+
+      // إرسال نموذج تسجيل الدخول
+      loginForm.addEventListener("submit", async function (e) {
+        e.preventDefault();
+        hideAuthAlert();
+        const email = document.getElementById("loginEmail").value.trim().toLowerCase();
+        const password = document.getElementById("loginPassword").value;
+
+        const users = safeGet("yha_users", {});
+        const user = users[email];
+        if (!user || user.passwordHash !== hashString(password)) {
+          showAuthAlert("البريد الإلكتروني أو كلمة المرور غير صحيحة.", "error");
+          return;
+        }
+
+        if (user.twoFA) {
+          const btn = document.getElementById("loginSubmitBtn");
+          btn.disabled = true;
+          await startOtpFlow(user, false);
+          btn.disabled = false;
+        } else {
+          enterApp(user);
+        }
+      });
+
+      // تأكيد رمز OTP
+      otpForm.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (!pendingAuth) return;
+        const inputCode = document.getElementById("otpInput").value.trim();
+        if (Date.now() > pendingAuth.expiresAt) {
+          showAuthAlert("انتهت صلاحية الرمز. اضغط على إعادة إرسال الرمز.", "error");
+          return;
+        }
+        if (inputCode !== pendingAuth.code) {
+          showAuthAlert("رمز التحقق غير صحيح. يرجى التأكد من الرمز المرسل إلى بريدك.", "error");
+          return;
+        }
+
+        if (pendingAuth.isRegistration) {
+          const users = safeGet("yha_users", {});
+          users[pendingAuth.user.email] = pendingAuth.user;
+          safeSet("yha_users", users);
+        }
+
+        const loggedUser = pendingAuth.user;
+        pendingAuth = null;
+        document.getElementById("otpInput").value = "";
+        enterApp(loggedUser);
+      });
+
+      document.getElementById("resendOtpBtn").addEventListener("click", async function () {
+        if (!pendingAuth) return;
+        this.disabled = true;
+        await startOtpFlow(pendingAuth.user, pendingAuth.isRegistration);
+        this.disabled = false;
+      });
+
+      document.getElementById("cancelOtpBtn").addEventListener("click", function () {
+        pendingAuth = null;
+        otpForm.classList.add("hidden");
+        authTabs.classList.remove("hidden");
+        loginForm.classList.remove("hidden");
+        document.getElementById("tabLoginBtn").classList.add("active");
+        document.getElementById("tabRegisterBtn").classList.remove("active");
+        registerForm.classList.add("hidden");
+        hideAuthAlert();
+      });
+
+      function enterApp(user) {
+        currentUser = user;
+        safeSet("yha_current_user", user);
+        document.getElementById("currentUserName").textContent = user.name;
+        document.getElementById("settingsEmail").textContent = user.email;
+        document.getElementById("toggle2FA").checked = !!user.twoFA;
+        authGate.classList.add("hidden");
+        mainApp.classList.remove("hidden");
+        renderHistory();
+      }
+
+      document.getElementById("logoutBtn").addEventListener("click", function () {
+        currentUser = null;
+        safeSet("yha_current_user", null);
+        mainApp.classList.add("hidden");
+        authGate.classList.remove("hidden");
+        otpForm.classList.add("hidden");
+        authTabs.classList.remove("hidden");
+        loginForm.classList.remove("hidden");
+        hideAuthAlert();
+      });
+
+      // التنقل بين التبويبات الرئيسية
+      document.querySelectorAll(".nav-tab").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+          this.classList.add("active");
+          const target = this.dataset.tab;
+          ["checker", "history", "settings"].forEach((t) => {
+            document.getElementById("tab-" + t).classList.toggle("hidden", t !== target);
+          });
+          if (target === "history") renderHistory();
+        });
+      });
+
+      // اختيار المسار المدرسي
+      document.querySelectorAll(".level-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll(".level-btn").forEach((b) => b.classList.remove("active"));
+          this.classList.add("active");
+          currentLevel = this.dataset.level;
+          document.getElementById("statTarget").textContent =
+            "الحد الاسترشادي للمستوى: " + LEVEL_CONFIG[currentLevel].minWords + " كلمة";
+        });
+      });
+
+      // إدارة المعايير الديناميكية
+      const criteriaList = document.getElementById("criteriaList");
+      function addCriteriaRow(code, level, desc) {
+        const row = document.createElement("div");
+        row.className = "criteria-row";
+        row.innerHTML =
+          '<input type="text" class="crit-code" placeholder="مثال: A.P1" value="' + (code || "") + '" />' +
+          '<select class="crit-level">' +
+            '<option value="P"' + (level === "P" ? " selected" : "") + '>Pass (P)</option>' +
+            '<option value="M"' + (level === "M" ? " selected" : "") + '>Merit (M)</option>' +
+            '<option value="D"' + (level === "D" ? " selected" : "") + '>Distinction (D)</option>' +
+          '</select>' +
+          '<input type="text" class="crit-desc" placeholder="وصف المعيار كما في كتاب المواصفات..." value="' + (desc || "") + '" />' +
+          '<button type="button" class="btn btn-danger remove-crit" style="padding:8px;">×</button>';
+        row.querySelector(".remove-crit").addEventListener("click", function () {
+          row.remove();
+        });
+        criteriaList.appendChild(row);
+      }
+      addCriteriaRow("A.P1", "P", "وصف المفهوم الأساسي للمهمة مع أمثلة واضحة");
+      addCriteriaRow("A.M1", "M", "تحليل ومقارنة العناصر الأساسية للمهمة");
+      addCriteriaRow("A.D1", "D", "تقييم الحلول وتبرير التوصيات بالأدلة");
+      document.getElementById("addCriteriaBtn").addEventListener("click", function () {
+        addCriteriaRow("", "P", "");
+      });
+
+      // عدّاد الكلمات والأحرف والفقرات
+      const studentAnswer = document.getElementById("studentAnswer");
+      function updateStats() {
+        const text = studentAnswer.value.trim();
+        const words = text ? text.split(/\s+/).length : 0;
+        const chars = studentAnswer.value.length;
+        const paras = text ? text.split(/\n+/).filter((p) => p.trim()).length : 0;
+        document.getElementById("statWords").textContent = "الكلمات: " + words;
+        document.getElementById("statChars").textContent = "الأحرف: " + chars;
+        document.getElementById("statParas").textContent = "الفقرات: " + paras;
+      }
+      studentAnswer.addEventListener("input", updateStats);
+
+      // رفع ملف نصي
+      document.getElementById("uploadTxtFile").addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          studentAnswer.value = ev.target.result || "";
+          updateStats();
+        };
+        reader.readAsText(file, "UTF-8");
+      });
+
+      // تطبيع النصوص العربية والإنجليزية لرفع دقة مطابقة الكلمات والمصطلحات
+      function normalizeText(str) {
+        return (str || "")
+          .toLowerCase()
+          .replace(/[إأآا]/g, "ا")
+          .replace(/ى/g, "ي")
+          .replace(/ة/g, "ه")
+          .replace(/[\u064B-\u065F]/g, "")
+          .replace(/[^\p{L}\p{N}\s]/gu, " ")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      const ARABIC_STOPWORDS = new Set([
+        "في", "من", "على", "الى", "عن", "مع", "هذا", "هذه", "ذلك", "التي", "الذي",
+        "التي", "كان", "كانت", "يكون", "او", "و", "ثم", "قد", "لقد", "لم", "لن",
+        "ما", "لا", "بين", "حول", "كل", "بعض", "غير", "اي", "هم", "هي", "هو", "ان", "انه"
+      ]);
+
+      function extractKeywords(text) {
+        return normalizeText(text)
+          .split(" ")
+          .filter((w) => w.length >= 3 && !ARABIC_STOPWORDS.has(w));
+      }
+
+      // محرك تصحيح دقيق متعدد الأبعاد لمعايير Pearson BTEC
+      function evaluateCriterionPrecision(rowSpec, normAnswer, answerTokens, specTokens, wordCount, minWords, cfg) {
+        const { code, level, desc } = rowSpec;
+        const normDesc = normalizeText(desc);
+        const descKeywords = Array.from(new Set(extractKeywords(desc)));
+
+        // 1. دقة تغطية مصطلحات المعيار (Token + Stem overlap)
+        let matchedKw = 0;
+        const missingKw = [];
+        descKeywords.forEach((kw) => {
+          const hit = normAnswer.includes(kw) || answerTokens.some((t) => t.startsWith(kw.slice(0, Math.min(kw.length, 4))) && kw.length >= 4);
+          if (hit) matchedKw++;
+          else missingKw.push(kw);
+        });
+        const kwCoverage = descKeywords.length ? matchedKw / descKeywords.length : 0.5;
+
+        // 2. التحقق من أفعال الأمر والمؤشرات المعرفية الخاصة بالمستوى (P / M / D)
+        const levelVerbs = (cfg.verbs[level] || []).map(normalizeText);
+        const hasCommandVerb = levelVerbs.some((v) => normAnswer.includes(v));
+
+        // 3. التحقق من وجود أدلة/أمثلة/تحليل بحسب مستوى المعيار
+        const hasEvidence = /(مثال|مثلا|كالمثال|دليل|احصاء|نسبه|جدول|مقارنه|سبب|نتيجه|لان|بسبب|توصيه|خلاصه|example|instance|because|therefore|evidence)/i.test(normAnswer);
+        const hasComparisonOrAnalysis = /(مقارنه|مقارن|مقابل|بينما|في حين|ايجابيات|سلبيات|مزايا|عيوب|تحليل|نقد|تقييم|compare|contrast|advantage|disadvantage|evaluate|justify)/i.test(normAnswer);
+
+        // 4. نسبة العمق الطولي مقارنة بالحد الاسترشادي للمسار
+        const lengthRatio = Math.min(wordCount / Math.max(minWords, 1), 1.35);
+
+        // 5. الصلة بكتاب المواصفات إن وُجد
+        let specAlignment = 0.6;
+        if (specTokens.length > 0) {
+          const specSet = new Set(specTokens);
+          const overlap = descKeywords.filter((k) => specSet.has(k)).length;
+          specAlignment = descKeywords.length ? Math.min(1, 0.4 + (overlap / descKeywords.length) * 0.6) : 0.6;
+        }
+
+        // حساب درجة المعيار (0 - 100)
+        let score =
+          kwCoverage * 42 +
+          (hasCommandVerb ? 20 : 4) +
+          (hasEvidence ? 16 : 4) +
+          Math.min(lengthRatio, 1) * 14 +
+          specAlignment * 8;
+
+        if (level === "M") {
+          score += hasComparisonOrAnalysis ? 8 : -10;
+        } else if (level === "D") {
+          score += (hasComparisonOrAnalysis && hasEvidence) ? 10 : -14;
+        }
+
+        score = Math.max(0, Math.min(100, Math.round(score)));
+
+        // عتبات صارمة بحسب مستوى المعيار
+        const threshold = level === "D" ? 72 : level === "M" ? 64 : 55;
+        const met = score >= threshold && wordCount >= Math.round(minWords * (level === "P" ? 0.35 : level === "M" ? 0.55 : 0.72));
+
+        let note = "";
+        if (met) {
+          note = "متحقق بدقة (" + score + "%): تغطية جيدة للمصطلحات" + (hasCommandVerb ? " وأفعال الأمر" : "") + (hasEvidence ? " مع أدلة/أمثلة." : ".");
+        } else {
+          const gaps = [];
+          if (kwCoverage < 0.5 && missingKw.length) gaps.push("إدراج مفردات مثل: " + missingKw.slice(0, 3).join("، "));
+          if (!hasCommandVerb) gaps.push("توظيف فعل الأمر المناسب لمستوى " + level);
+          if (!hasEvidence) gaps.push("إضافة أمثلة أو أدلة تطبيقية");
+          if (level !== "P" && !hasComparisonOrAnalysis) gaps.push("تعميق المقارنة أو التحليل/التبرير");
+          if (wordCount < minWords * 0.5) gaps.push("زيادة التفصيل والعمق النصي");
+          note = "غير متحقق (" + score + "%): " + (gaps.length ? gaps.join("؛ ") + "." : "يحتاج إلى مراجعة شاملة للمعيار.");
+        }
+
+        return { code, level, desc: desc || "معيار تقييم", met, score, note };
+      }
+
+      // تشغيل التصحيح الدقيق
+      document.getElementById("runCheckBtn").addEventListener("click", function () {
+        const answer = studentAnswer.value.trim();
+        if (!answer) {
+          alert("يرجى إدخال حل الطالب أولاً.");
+          return;
+        }
+
+        const spec = document.getElementById("specText").value.trim();
+        const cfg = LEVEL_CONFIG[currentLevel];
+        const words = answer.split(/\s+/).filter(Boolean);
+        const normAnswer = normalizeText(answer);
+        const answerTokens = extractKeywords(answer);
+        const specTokens = extractKeywords(spec);
+
+        const rawRows = [];
+        document.querySelectorAll(".criteria-row").forEach(function (row) {
+          rawRows.push({
+            code: row.querySelector(".crit-code").value.trim() || "معيار",
+            level: row.querySelector(".crit-level").value,
+            desc: row.querySelector(".crit-desc").value.trim()
+          });
+        });
+
+        const rows = rawRows.map((r) =>
+          evaluateCriterionPrecision(r, normAnswer, answerTokens, specTokens, words.length, cfg.minWords, cfg)
+        );
+
+        // حساب التقدير النهائي وفق قاعدة BTEC التراكمية الصارمة
+        const pRows = rows.filter((r) => r.level === "P");
+        const mRows = rows.filter((r) => r.level === "M");
+        const dRows = rows.filter((r) => r.level === "D");
+        const allP = pRows.length ? pRows.every((r) => r.met) : true;
+        const allM = mRows.length ? mRows.every((r) => r.met) : false;
+        const allD = dRows.length ? dRows.every((r) => r.met) : false;
+
+        let grade = "U (Unclassified)";
+        let gradeClass = "grade-U";
+        let gradeReason = "لم تكتمل جميع معايير النجاح (Pass) المطلوبة.";
+        if (allP && allM && allD && dRows.length > 0) {
+          grade = "Distinction (D)";
+          gradeClass = "grade-D";
+          gradeReason = "تحققت جميع معايير Pass وMerit وDistinction بدقة عالية.";
+        } else if (allP && allM && mRows.length > 0) {
+          grade = "Merit (M)";
+          gradeClass = "grade-M";
+          gradeReason = "تحققت معايير Pass وMerit؛ لاستحقاق Distinction يلزم استيفاء معايير D.";
+        } else if (allP && pRows.length > 0) {
+          grade = "Pass (P)";
+          gradeClass = "grade-P";
+          gradeReason = "تحققت جميع معايير Pass؛ لرفع التقدير يلزم استيفاء معايير M ثم D.";
+        }
+
+        const avgScore = rows.length ? Math.round(rows.reduce((sum, r) => sum + r.score, 0) / rows.length) : 0;
+        const metCount = rows.filter((r) => r.met).length;
+
+        // عرض النتائج
+        document.getElementById("printMeta").textContent =
+          "المسار: " + cfg.label +
+          " | الطالب: " + (document.getElementById("studentName").value || "غير محدد") +
+          " | الوحدة: " + (document.getElementById("unitName").value || "غير محدد") +
+          " | التاريخ: " + new Date().toLocaleDateString("ar-JO");
+
+        const pill = document.getElementById("resGradePill");
+        pill.textContent = grade;
+        pill.className = "grade-pill " + gradeClass;
+        document.getElementById("resGradeReason").textContent = gradeReason;
+
+        document.getElementById("resCoveragePct").textContent = avgScore + "%";
+        document.getElementById("resCoverageBar").style.width = avgScore + "%";
+        document.getElementById("resCoverageBar").style.background =
+          avgScore >= 75 ? "#15803d" : avgScore >= 55 ? "#0284c7" : "#b91c1c";
+        document.getElementById("resCoverageLabel").textContent =
+          "تحقق " + metCount + " من أصل " + rows.length + " معايير";
+
+        const tbody = document.getElementById("resCriteriaTable");
+        tbody.innerHTML = rows.map((r) =>
+          "<tr>" +
+            "<td><strong>" + r.code + "</strong></td>" +
+            "<td>" + r.level + "</td>" +
+            "<td>" + r.desc + "</td>" +
+            "<td><span class='badge " + (r.met ? "badge-ok" : "badge-no") + "'>" + (r.met ? "متحقق" : "غير متحقق") + "</span></td>" +
+            "<td>" + r.note + "</td>" +
+          "</tr>"
+        ).join("");
+
+        const unmetRows = rows.filter((r) => !r.met);
+        const recommendations = unmetRows.length
+          ? "<strong>أولويات التحسين للطالب:</strong> " + unmetRows.map((u) => "<strong>" + u.code + "</strong> (" + u.score + "%)").join("، ") + " — يُنصح بإعادة صياغة هذه الأجزاء مع أمثلة واضحة ومباشرة."
+          : "<strong>تقييم ممتاز:</strong> جميع المعايير المحددة مستوفاة وفق متطلبات المسار.";
+
+        document.getElementById("resFeedback").innerHTML =
+          "<strong>ملخص التصحيح الدقيق:</strong> عدد كلمات الحل <strong>" + words.length + "</strong> مقابل الحد الاسترشادي <strong>" + cfg.minWords + "</strong> كلمة لمسار <strong>" + cfg.label + "</strong>، والمتوسط العام للدقة <strong>" + avgScore + "%</strong>.<br>" +
+          recommendations;
+
+        document.getElementById("resultSection").classList.remove("hidden");
+        document.getElementById("resultSection").scrollIntoView({ behavior: "smooth" });
+
+        // حفظ التقرير في السجل
+        const report = {
+          id: Date.now(),
+          level: currentLevel,
+          levelLabel: cfg.label,
+          studentName: document.getElementById("studentName").value || "غير محدد",
+          unitName: document.getElementById("unitName").value || "غير محدد",
+          taskTitle: document.getElementById("taskTitle").value || "مهمة BTEC",
+          grade: grade,
+          coveragePct: avgScore,
+          metCount: metCount,
+          totalCount: rows.length,
+          date: new Date().toLocaleString("ar-JO")
+        };
+        const reports = safeGet("yha_reports_" + (currentUser ? currentUser.email : "guest"), []);
+        reports.unshift(report);
+        safeSet("yha_reports_" + (currentUser ? currentUser.email : "guest"), reports.slice(0, 50));
+      });
+
+      document.getElementById("printReportBtn").addEventListener("click", function () {
+        window.print();
+      });
+
+      // عرض وتصفية سجل التقارير
+      document.querySelectorAll("#historyFilterBar button").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          document.querySelectorAll("#historyFilterBar button").forEach((b) => {
+            b.className = "btn btn-outline";
+          });
+          this.className = "btn btn-primary";
+          activeHistoryFilter = this.dataset.filter;
+          renderHistory();
+        });
+      });
+
+      function renderHistory() {
+        const list = document.getElementById("historyList");
+        const key = "yha_reports_" + (currentUser ? currentUser.email : "guest");
+        const reports = safeGet(key, []).filter(
+          (r) => activeHistoryFilter === "ALL" || r.level === activeHistoryFilter
+        );
+
+        if (!reports.length) {
+          list.innerHTML = "<p style='color:var(--muted); text-align:center; padding:20px;'>لا توجد تقارير محفوظة ضمن هذا التصنيف بعد.</p>";
+          return;
+        }
+
+        list.innerHTML = reports.map((r) =>
+          "<div class='report-item'>" +
+            "<div>" +
+              "<strong>" + r.studentName + " — " + r.taskTitle + "</strong> " +
+              "<span class='badge badge-lvl'>" + r.levelLabel + "</span>" +
+              "<div style='font-size:12px; color:var(--muted);'>" + r.unitName + " | " + r.date + "</div>" +
+              "<div style='font-size:13px; margin-top:4px;'>التقدير: <strong>" + r.grade + "</strong> | دقة المعايير: <strong>" + (r.coveragePct !== undefined ? r.coveragePct + "%" : "—") + "</strong></div>" +
+            "</div>" +
+            "<button type='button' class='btn btn-danger del-report' data-id='" + r.id + "' style='padding:6px 12px; font-size:12px;'>حذف</button>" +
+          "</div>"
+        ).join("");
+
+        list.querySelectorAll(".del-report").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const id = Number(this.dataset.id);
+            const all = safeGet(key, []).filter((x) => x.id !== id);
+            safeSet(key, all);
+            renderHistory();
+          });
+        });
+      }
+
+      // حفظ إعدادات الحساب
+      document.getElementById("saveSettingsBtn").addEventListener("click", function () {
+        if (!currentUser) return;
+        const users = safeGet("yha_users", {});
+        const newPw = document.getElementById("newPasswordInput").value;
+        currentUser.twoFA = document.getElementById("toggle2FA").checked;
+        if (newPw) {
+          if (newPw.length < 6) {
+            const a = document.getElementById("settingsAlert");
+            a.textContent = "كلمة المرور يجب أن تكون 6 أحرف على الأقل.";
+            a.className = "alert alert-error";
+            a.classList.remove("hidden");
+            return;
+          }
+          currentUser.passwordHash = hashString(newPw);
+          document.getElementById("newPasswordInput").value = "";
+        }
+        users[currentUser.email] = currentUser;
+        safeSet("yha_users", users);
+        safeSet("yha_current_user", currentUser);
+        const a = document.getElementById("settingsAlert");
+        a.textContent = "تم حفظ الإعدادات بنجاح.";
+        a.className = "alert alert-success";
+        a.classList.remove("hidden");
+      });
+
+      // التحقق التلقائي من الجلسة عند التحميل
+      if (currentUser && currentUser.email) {
+        enterApp(currentUser);
+      }
+    })();
+  </script>
+</body>
+</html>
